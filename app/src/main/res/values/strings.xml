@@ -1,8 +1,8 @@
 <resources>
     <string name="app_name">Mello</string>
-    <string name="tagline">Minimal, cute pastel todo &amp; habit tracker</string>
+    <string name="tagline">Modern, balanced dark todo &amp; habit tracker</string>
     <string name="sign_in_with_google">Sign in with Google</string>
-    <string name="sign_in_subtitle">Sync your daily tasks, pastel habits, and streaks safely across devices.</string>
+    <string name="sign_in_subtitle">Sync your daily tasks, habits, and streaks across devices in a calm Balanced Dark workspace.</string>
     <string name="tab_tasks">Tasks</string>
     <string name="tab_habits">Habits</string>
     <string name="tab_insights">Streaks</string>
@@ -13,9 +13,9 @@
     <string name="edit_habit">Edit Habit</string>
     <string name="search_tasks_hint">Search tasks or notes…</string>
     <string name="empty_tasks_title">No tasks here yet</string>
-    <string name="empty_tasks_subtitle">Tap + to add a pastel task, set a priority, or schedule a gentle reminder.</string>
-    <string name="empty_habits_title">Start a gentle daily ritual</string>
-    <string name="empty_habits_subtitle">Create your first pastel habit card and build a daily streak one check at a time.</string>
+    <string name="empty_tasks_subtitle">Tap + to add a task, assign a priority, or schedule a reminder.</string>
+    <string name="empty_habits_title">Start a daily ritual</string>
+    <string name="empty_habits_subtitle">Create your first habit card and build a daily streak one check at a time.</string>
     <string name="sign_out">Sign Out</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>

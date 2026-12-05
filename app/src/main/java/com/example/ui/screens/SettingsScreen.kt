@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +30,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.DarkModePreference
 import com.example.data.ThemePreferences
+import com.example.ui.theme.LocalMelloColors
 import com.example.ui.theme.PastelThemeOption
 import com.google.firebase.auth.FirebaseUser
 
@@ -57,11 +60,14 @@ fun SettingsScreen(
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val melloColors = LocalMelloColors.current
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
+            .background(melloColors.mainBackground)
             .testTag("settings_list"),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 36.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         item {
@@ -69,26 +75,27 @@ fun SettingsScreen(
                 Text(
                     text = "Themes & Account",
                     style = MaterialTheme.typography.headlineMedium,
+                    color = melloColors.primaryText,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Customize Mello's pastel palette and manage cloud sync",
+                    text = "Customize Mello's Balanced Dark accent and manage cloud sync",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = melloColors.secondaryText
                 )
             }
         }
 
         item {
             Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = melloColors.primaryCardBackground),
                 modifier = Modifier
                     .fillMaxWidth()
                     .border(
                         width = 1.dp,
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                        shape = RoundedCornerShape(24.dp)
+                        color = melloColors.borderColor,
+                        shape = RoundedCornerShape(20.dp)
                     )
             ) {
                 Column(
@@ -96,22 +103,33 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Filled.Palette,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(melloColors.elevatedSurfaceBackground)
+                                .border(1.dp, melloColors.borderColor, RoundedCornerShape(11.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Palette,
+                                contentDescription = null,
+                                tint = melloColors.primaryAccent,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Pastel Color Theme",
+                                text = "Accent Color System",
                                 style = MaterialTheme.typography.titleLarge,
+                                color = melloColors.primaryText,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Choose your signature pastel mood",
+                                text = "Select the accent tone paired with Balanced Dark slate surfaces",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = melloColors.secondaryText
                             )
                         }
                     }
@@ -124,7 +142,7 @@ fun SettingsScreen(
                         ) {
                             pair.forEach { option ->
                                 val isSelected = themePreferences.pastelTheme == option
-                                PastelThemeSwatchCard(
+                                BalancedThemeSwatchCard(
                                     option = option,
                                     isSelected = isSelected,
                                     onClick = { onSelectPastelTheme(option) },
@@ -139,14 +157,14 @@ fun SettingsScreen(
 
         item {
             Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = melloColors.primaryCardBackground),
                 modifier = Modifier
                     .fillMaxWidth()
                     .border(
                         width = 1.dp,
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                        shape = RoundedCornerShape(24.dp)
+                        color = melloColors.borderColor,
+                        shape = RoundedCornerShape(20.dp)
                     )
             ) {
                 Column(
@@ -154,22 +172,33 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Filled.DarkMode,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(melloColors.elevatedSurfaceBackground)
+                                .border(1.dp, melloColors.borderColor, RoundedCornerShape(11.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.DarkMode,
+                                contentDescription = null,
+                                tint = melloColors.primaryAccent,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
                                 text = "Appearance Mode",
                                 style = MaterialTheme.typography.titleLarge,
+                                color = melloColors.primaryText,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Switch between airy pastel light or cozy dark mode",
+                                text = "Optimized for Balanced Dark (#171A23 charcoal & #252B38 slate)",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = melloColors.secondaryText
                             )
                         }
                     }
@@ -183,8 +212,27 @@ fun SettingsScreen(
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { onSelectDarkMode(mode) },
-                                label = { Text(mode.label) },
-                                shape = RoundedCornerShape(14.dp),
+                                label = {
+                                    Text(
+                                        text = mode.label,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = melloColors.elevatedSurfaceBackground,
+                                    labelColor = melloColors.secondaryText,
+                                    selectedContainerColor = melloColors.primaryAccent.copy(alpha = 0.18f),
+                                    selectedLabelColor = melloColors.primaryAccent
+                                ),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = isSelected,
+                                    borderColor = melloColors.borderColor,
+                                    selectedBorderColor = melloColors.primaryAccent,
+                                    borderWidth = 1.dp,
+                                    selectedBorderWidth = 1.5.dp
+                                ),
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("dark_mode_chip_${mode.key.lowercase()}")
@@ -197,14 +245,14 @@ fun SettingsScreen(
 
         item {
             Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = melloColors.primaryCardBackground),
                 modifier = Modifier
                     .fillMaxWidth()
                     .border(
                         width = 1.dp,
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                        shape = RoundedCornerShape(24.dp)
+                        color = melloColors.borderColor,
+                        shape = RoundedCornerShape(20.dp)
                     )
             ) {
                 Column(
@@ -217,16 +265,17 @@ fun SettingsScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(50.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer),
+                                .background(melloColors.elevatedSurfaceBackground)
+                                .border(1.dp, melloColors.borderColor, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Person,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(26.dp)
+                                tint = melloColors.primaryAccent,
+                                modifier = Modifier.size(24.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(14.dp))
@@ -234,17 +283,23 @@ fun SettingsScreen(
                             Text(
                                 text = currentUser?.displayName?.takeIf { it.isNotBlank() } ?: "Mello Cloud Account",
                                 style = MaterialTheme.typography.titleMedium,
+                                color = melloColors.primaryText,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = currentUser?.email ?: "Signed in with Google",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = melloColors.secondaryText
                             )
                         }
                         Surface(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(12.dp)
+                            color = melloColors.successContainer,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.border(
+                                width = 1.dp,
+                                color = melloColors.success.copy(alpha = 0.4f),
+                                shape = RoundedCornerShape(10.dp)
+                            )
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -253,14 +308,14 @@ fun SettingsScreen(
                                 Icon(
                                     imageVector = Icons.Filled.CloudDone,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = melloColors.success,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Synced",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    color = melloColors.success,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -269,9 +324,11 @@ fun SettingsScreen(
 
                     OutlinedButton(
                         onClick = onSignOut,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, melloColors.error.copy(alpha = 0.55f)),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error
+                            containerColor = melloColors.errorContainer,
+                            contentColor = melloColors.error
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -296,22 +353,24 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun PastelThemeSwatchCard(
+private fun BalancedThemeSwatchCard(
     option: PastelThemeOption,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val melloColors = LocalMelloColors.current
+
     Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = option.cardBgLight,
+        shape = RoundedCornerShape(16.dp),
+        color = melloColors.elevatedSurfaceBackground,
         modifier = modifier
             .border(
-                width = if (isSelected) 2.5.dp else 1.dp,
-                color = if (isSelected) option.lightPrimary else option.cardBorderLight,
-                shape = RoundedCornerShape(18.dp)
+                width = if (isSelected) 2.dp else 1.dp,
+                color = if (isSelected) option.darkPrimary else melloColors.borderColor,
+                shape = RoundedCornerShape(16.dp)
             )
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .testTag("theme_swatch_${option.key.lowercase()}")
     ) {
@@ -326,13 +385,13 @@ private fun PastelThemeSwatchCard(
                         modifier = Modifier
                             .size(22.dp)
                             .clip(CircleShape)
-                            .background(option.lightPrimary)
+                            .background(option.darkPrimary)
                     )
                     Box(
                         modifier = Modifier
                             .size(22.dp)
                             .clip(CircleShape)
-                            .background(option.lightSecondary)
+                            .background(option.darkSecondary)
                     )
                 }
                 if (isSelected) {
@@ -340,13 +399,13 @@ private fun PastelThemeSwatchCard(
                         modifier = Modifier
                             .size(22.dp)
                             .clip(CircleShape)
-                            .background(option.lightPrimary),
+                            .background(option.darkPrimary),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Check,
                             contentDescription = "Selected",
-                            tint = option.lightOnPrimary,
+                            tint = melloColors.mainBackground,
                             modifier = Modifier.size(14.dp)
                         )
                     }
@@ -356,13 +415,13 @@ private fun PastelThemeSwatchCard(
             Text(
                 text = option.displayName,
                 style = MaterialTheme.typography.titleSmall,
-                color = option.lightOnPrimaryContainer,
+                color = melloColors.primaryText,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = option.subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = option.lightOnPrimaryContainer.copy(alpha = 0.75f)
+                color = melloColors.secondaryText
             )
         }
     }

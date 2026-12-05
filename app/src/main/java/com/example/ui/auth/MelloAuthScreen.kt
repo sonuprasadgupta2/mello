@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -53,8 +52,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -68,7 +67,7 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.example.R
-import com.example.ui.theme.LocalPastelThemeOption
+import com.example.ui.theme.LocalMelloColors
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -191,6 +190,7 @@ fun GoogleSignInButton(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
+    val melloColors = LocalMelloColors.current
     var isLoading by remember { mutableStateOf(false) }
 
     Button(
@@ -214,20 +214,22 @@ fun GoogleSignInButton(
             )
         },
         enabled = !isLoading,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            containerColor = melloColors.primaryAccent,
+            contentColor = melloColors.mainBackground,
+            disabledContainerColor = melloColors.elevatedSurfaceBackground,
+            disabledContentColor = melloColors.secondaryText
         ),
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(54.dp)
             .testTag("google_sign_in_button")
     ) {
         if (isLoading) {
             CircularProgressIndicator(
-                modifier = Modifier.size(24.dp),
-                color = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(22.dp),
+                color = melloColors.mainBackground,
                 strokeWidth = 2.5.dp
             )
         } else {
@@ -253,7 +255,7 @@ fun MelloAuthScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
-    val pastelOption = LocalPastelThemeOption.current
+    val melloColors = LocalMelloColors.current
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
@@ -268,20 +270,12 @@ fun MelloAuthScreen(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+        color = melloColors.mainBackground
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                            MaterialTheme.colorScheme.background,
-                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
-                        )
-                    )
-                )
+                .background(melloColors.mainBackground)
                 .windowInsetsPadding(WindowInsets.safeDrawing),
             contentAlignment = Alignment.Center
         ) {
@@ -294,9 +288,12 @@ fun MelloAuthScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                MelloPastelHeroArt(
-                    primaryColor = MaterialTheme.colorScheme.primary,
-                    accentColor = pastelOption.cardBgLight
+                MelloDarkHeroArt(
+                    primaryAccent = melloColors.primaryAccent,
+                    cardSurface = melloColors.primaryCardBackground,
+                    elevatedSurface = melloColors.elevatedSurfaceBackground,
+                    borderColor = melloColors.borderColor,
+                    successColor = melloColors.success
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -304,7 +301,7 @@ fun MelloAuthScreen(
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.displayLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = melloColors.primaryText,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -313,7 +310,7 @@ fun MelloAuthScreen(
                 Text(
                     text = stringResource(R.string.sign_in_subtitle),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = melloColors.secondaryText,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
@@ -321,42 +318,45 @@ fun MelloAuthScreen(
                 Spacer(modifier = Modifier.height(28.dp))
 
                 Card(
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
+                        containerColor = melloColors.primaryCardBackground
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .border(
                             width = 1.dp,
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                            shape = RoundedCornerShape(26.dp)
+                            color = melloColors.borderColor,
+                            shape = RoundedCornerShape(20.dp)
                         )
                 ) {
                     Column(
                         modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         AuthFeatureRow(
                             icon = Icons.Filled.CheckCircle,
-                            iconBg = Color(0xFFEDE2F8),
-                            iconTint = Color(0xFF6B4E96),
-                            title = "Mindful Todo Tasks",
-                            subtitle = "Organize by category, priority, due date & gentle reminders"
+                            iconBg = melloColors.elevatedSurfaceBackground,
+                            iconTint = melloColors.primaryAccent,
+                            borderColor = melloColors.borderColor,
+                            title = "Focused Task Management",
+                            subtitle = "Organize by category, priority, due date & reminders"
                         )
                         AuthFeatureRow(
                             icon = Icons.Filled.LocalFireDepartment,
-                            iconBg = Color(0xFFFFE5EE),
-                            iconTint = Color(0xFFA84A6C),
+                            iconBg = melloColors.elevatedSurfaceBackground,
+                            iconTint = melloColors.warning,
+                            borderColor = melloColors.borderColor,
                             title = "Daily Habits & Streaks",
-                            subtitle = "Track pastel habit cards & build consecutive daily streaks"
+                            subtitle = "Track daily rituals & build consecutive completion streaks"
                         )
                         AuthFeatureRow(
                             icon = Icons.Filled.Palette,
-                            iconBg = Color(0xFFE3F7F0),
-                            iconTint = Color(0xFF2F6F5C),
-                            title = "6 Signature Pastel Themes",
-                            subtitle = "Lavender, Pink, Mint, Butter, Sky & Peach with Cloud Sync"
+                            iconBg = melloColors.elevatedSurfaceBackground,
+                            iconTint = melloColors.success,
+                            borderColor = melloColors.borderColor,
+                            title = "Balanced Dark Design",
+                            subtitle = "Low-glare charcoal & slate surfaces with cloud sync"
                         )
                     }
                 }
@@ -364,13 +364,19 @@ fun MelloAuthScreen(
                 if (errorMessage != null) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        color = melloColors.errorContainer,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(
+                                width = 1.dp,
+                                color = melloColors.error.copy(alpha = 0.5f),
+                                shape = RoundedCornerShape(14.dp)
+                            )
                     ) {
                         Text(
                             text = errorMessage ?: "",
-                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            color = melloColors.error,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(14.dp),
                             textAlign = TextAlign.Center
@@ -390,7 +396,7 @@ fun MelloAuthScreen(
                     }
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -399,14 +405,14 @@ fun MelloAuthScreen(
                     Icon(
                         imageVector = Icons.Filled.CloudDone,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = melloColors.secondaryText,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Secured with Google Sign-In & Cloud Firestore",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = melloColors.secondaryText
                     )
                 }
             }
@@ -419,9 +425,11 @@ private fun AuthFeatureRow(
     icon: ImageVector,
     iconBg: Color,
     iconTint: Color,
+    borderColor: Color,
     title: String,
     subtitle: String
 ) {
+    val melloColors = LocalMelloColors.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
@@ -429,8 +437,9 @@ private fun AuthFeatureRow(
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(iconBg),
+                .clip(RoundedCornerShape(12.dp))
+                .background(iconBg)
+                .border(1.dp, borderColor, RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -445,77 +454,83 @@ private fun AuthFeatureRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = melloColors.primaryText,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = melloColors.secondaryText
             )
         }
     }
 }
 
 @Composable
-private fun MelloPastelHeroArt(
-    primaryColor: Color,
-    accentColor: Color
+private fun MelloDarkHeroArt(
+    primaryAccent: Color,
+    cardSurface: Color,
+    elevatedSurface: Color,
+    borderColor: Color,
+    successColor: Color
 ) {
     Box(
-        modifier = Modifier.size(136.dp),
+        modifier = Modifier.size(124.dp),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            // Soft outer pastel aura circles
-            drawCircle(
-                color = Color(0xFFFFAFCC).copy(alpha = 0.28f),
-                radius = w * 0.48f,
-                center = Offset(w * 0.54f, h * 0.46f)
-            )
-            drawCircle(
-                color = Color(0xFFB8E0D2).copy(alpha = 0.35f),
-                radius = w * 0.42f,
-                center = Offset(w * 0.42f, h * 0.56f)
-            )
-            // Rounded pastel notebook card
+            // Outer subtle slate container ring
             drawRoundRect(
-                color = accentColor,
-                topLeft = Offset(w * 0.16f, h * 0.16f),
-                size = Size(w * 0.68f, h * 0.68f),
-                cornerRadius = CornerRadius(36f, 36f)
+                color = cardSurface,
+                topLeft = Offset(w * 0.08f, h * 0.08f),
+                size = Size(w * 0.84f, h * 0.84f),
+                cornerRadius = CornerRadius(32f, 32f)
             )
-            // Accent top bar
             drawRoundRect(
-                color = primaryColor,
-                topLeft = Offset(w * 0.26f, h * 0.25f),
-                size = Size(w * 0.48f, h * 0.12f),
-                cornerRadius = CornerRadius(18f, 18f)
+                color = borderColor,
+                topLeft = Offset(w * 0.08f, h * 0.08f),
+                size = Size(w * 0.84f, h * 0.84f),
+                cornerRadius = CornerRadius(32f, 32f),
+                style = Stroke(width = 3f)
             )
-            // Cute checklist dots
+            // Elevated header strip inside card
+            drawRoundRect(
+                color = elevatedSurface,
+                topLeft = Offset(w * 0.20f, h * 0.22f),
+                size = Size(w * 0.60f, h * 0.14f),
+                cornerRadius = CornerRadius(14f, 14f)
+            )
+            drawRoundRect(
+                color = primaryAccent,
+                topLeft = Offset(w * 0.24f, h * 0.26f),
+                size = Size(w * 0.28f, h * 0.06f),
+                cornerRadius = CornerRadius(8f, 8f)
+            )
+            // First checklist item (completed green)
             drawCircle(
-                color = Color(0xFF5D9E8A),
+                color = successColor,
                 radius = w * 0.055f,
-                center = Offset(w * 0.33f, h * 0.50f)
+                center = Offset(w * 0.28f, h * 0.51f)
             )
             drawRoundRect(
-                color = primaryColor.copy(alpha = 0.55f),
-                topLeft = Offset(w * 0.44f, h * 0.47f),
-                size = Size(w * 0.30f, h * 0.06f),
-                cornerRadius = CornerRadius(10f, 10f)
+                color = elevatedSurface,
+                topLeft = Offset(w * 0.39f, h * 0.48f),
+                size = Size(w * 0.38f, h * 0.065f),
+                cornerRadius = CornerRadius(8f, 8f)
             )
+            // Second checklist item (lavender accent)
             drawCircle(
-                color = Color(0xFFD47A9A),
+                color = primaryAccent,
                 radius = w * 0.055f,
-                center = Offset(w * 0.33f, h * 0.66f)
+                center = Offset(w * 0.28f, h * 0.68f)
             )
             drawRoundRect(
-                color = primaryColor.copy(alpha = 0.38f),
-                topLeft = Offset(w * 0.44f, h * 0.63f),
-                size = Size(w * 0.24f, h * 0.06f),
-                cornerRadius = CornerRadius(10f, 10f)
+                color = elevatedSurface,
+                topLeft = Offset(w * 0.39f, h * 0.65f),
+                size = Size(w * 0.30f, h * 0.065f),
+                cornerRadius = CornerRadius(8f, 8f)
             )
         }
     }

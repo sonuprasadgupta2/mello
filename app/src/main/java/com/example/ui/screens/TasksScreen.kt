@@ -9,6 +9,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,10 +46,12 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -64,9 +67,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -82,7 +87,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -99,19 +103,7 @@ import com.example.data.Task
 import com.example.data.TaskDateFilter
 import com.example.data.TaskPriorityOption
 import com.example.data.UiState
-import com.example.ui.theme.LocalIsDarkTheme
-import com.example.ui.theme.PriorityHighBgDark
-import com.example.ui.theme.PriorityHighBgLight
-import com.example.ui.theme.PriorityHighTextDark
-import com.example.ui.theme.PriorityHighTextLight
-import com.example.ui.theme.PriorityLowBgDark
-import com.example.ui.theme.PriorityLowBgLight
-import com.example.ui.theme.PriorityLowTextDark
-import com.example.ui.theme.PriorityLowTextLight
-import com.example.ui.theme.PriorityMediumBgDark
-import com.example.ui.theme.PriorityMediumBgLight
-import com.example.ui.theme.PriorityMediumTextDark
-import com.example.ui.theme.PriorityMediumTextLight
+import com.example.ui.theme.LocalMelloColors
 import com.example.util.DateUtils
 import java.util.Locale
 
@@ -140,15 +132,23 @@ fun TasksScreen(
     onDeleteTask: (Task) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val melloColors = LocalMelloColors.current
     val todayEpochDay = remember { DateUtils.todayEpochDay() }
     var showTaskSheet by remember { mutableStateOf(false) }
     var editingTask by remember { mutableStateOf<Task?>(null) }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(melloColors.mainBackground)
+    ) {
         when (tasksState) {
             is UiState.Loading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(modifier = Modifier.testTag("tasks_loading_indicator"))
+                    CircularProgressIndicator(
+                        color = melloColors.primaryAccent,
+                        modifier = Modifier.testTag("tasks_loading_indicator")
+                    )
                 }
             }
             is UiState.Error -> {
@@ -159,13 +159,18 @@ fun TasksScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Card(
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = melloColors.errorContainer),
+                        modifier = Modifier.border(
+                            width = 1.dp,
+                            color = melloColors.error.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(18.dp)
+                        )
                     ) {
                         Text(
                             text = tasksState.message,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            color = melloColors.error,
                             modifier = Modifier.padding(20.dp),
                             textAlign = TextAlign.Center
                         )
@@ -226,7 +231,7 @@ fun TasksScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .testTag("tasks_list"),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
@@ -241,11 +246,17 @@ fun TasksScreen(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = onSearchQueryChange,
-                            placeholder = { Text(stringResource(R.string.search_tasks_hint)) },
+                            placeholder = {
+                                Text(
+                                    text = stringResource(R.string.search_tasks_hint),
+                                    color = melloColors.secondaryText
+                                )
+                            },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Filled.Search,
-                                    contentDescription = "Search tasks"
+                                    contentDescription = "Search tasks",
+                                    tint = melloColors.secondaryText
                                 )
                             },
                             trailingIcon = {
@@ -253,17 +264,22 @@ fun TasksScreen(
                                     IconButton(onClick = { onSearchQueryChange("") }) {
                                         Icon(
                                             imageVector = Icons.Filled.Clear,
-                                            contentDescription = "Clear search"
+                                            contentDescription = "Clear search",
+                                            tint = melloColors.secondaryText
                                         )
                                     }
                                 }
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(16.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                                focusedTextColor = melloColors.primaryText,
+                                unfocusedTextColor = melloColors.primaryText,
+                                focusedContainerColor = melloColors.primaryCardBackground,
+                                unfocusedContainerColor = melloColors.primaryCardBackground,
+                                focusedBorderColor = melloColors.primaryAccent,
+                                unfocusedBorderColor = melloColors.borderColor,
+                                cursorColor = melloColors.primaryAccent
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -325,9 +341,9 @@ fun TasksScreen(
                 editingTask = null
                 showTaskSheet = true
             },
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            shape = RoundedCornerShape(20.dp),
+            containerColor = melloColors.primaryAccent,
+            contentColor = melloColors.mainBackground,
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(20.dp)
@@ -377,13 +393,21 @@ private fun TasksHeaderCard(
     totalCount: Int,
     todayEpochDay: Long
 ) {
+    val melloColors = LocalMelloColors.current
     val progress = if (totalCount > 0) completedCount.toFloat() / totalCount.toFloat() else 0f
+
     Card(
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+            containerColor = melloColors.primaryCardBackground
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                width = 1.dp,
+                color = melloColors.borderColor,
+                shape = RoundedCornerShape(20.dp)
+            )
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -395,24 +419,33 @@ private fun TasksHeaderCard(
                     Text(
                         text = DateUtils.formatEpochDayFull(todayEpochDay),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                        color = melloColors.secondaryText
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Your Pastel Checklist",
+                        text = "Daily Workspace",
                         style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = melloColors.primaryText,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
+                    shape = RoundedCornerShape(14.dp),
+                    color = melloColors.elevatedSurfaceBackground,
+                    modifier = Modifier.border(
+                        width = 1.dp,
+                        color = melloColors.borderColor,
+                        shape = RoundedCornerShape(14.dp)
+                    )
                 ) {
                     Text(
                         text = "$completedCount / $totalCount Done",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = if (completedCount > 0 && completedCount == totalCount) {
+                            melloColors.success
+                        } else {
+                            melloColors.primaryAccent
+                        },
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                     )
@@ -423,10 +456,14 @@ private fun TasksHeaderCard(
                 progress = { progress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(9.dp)
+                    .height(8.dp)
                     .clip(RoundedCornerShape(8.dp)),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+                color = if (completedCount > 0 && completedCount == totalCount) {
+                    melloColors.success
+                } else {
+                    melloColors.primaryAccent
+                },
+                trackColor = melloColors.elevatedSurfaceBackground,
                 strokeCap = StrokeCap.Round
             )
         }
@@ -443,7 +480,15 @@ private fun TaskFiltersSection(
     onCategoryFilterSelect: (String?) -> Unit,
     onPriorityFilterSelect: (String?) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val melloColors = LocalMelloColors.current
+    val chipColors = FilterChipDefaults.filterChipColors(
+        containerColor = melloColors.primaryCardBackground,
+        labelColor = melloColors.secondaryText,
+        selectedContainerColor = melloColors.elevatedSurfaceBackground,
+        selectedLabelColor = melloColors.primaryAccent
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -455,11 +500,21 @@ private fun TaskFiltersSection(
                 FilterChip(
                     selected = isSelected,
                     onClick = { onDateFilterSelect(filter) },
-                    label = { Text(filter.label) },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    label = {
+                        Text(
+                            text = filter.label,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                        )
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = chipColors,
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = isSelected,
+                        borderColor = melloColors.borderColor,
+                        selectedBorderColor = melloColors.primaryAccent,
+                        borderWidth = 1.dp,
+                        selectedBorderWidth = 1.5.dp
                     ),
                     modifier = Modifier.testTag("date_filter_${filter.name.lowercase()}")
                 )
@@ -477,8 +532,22 @@ private fun TaskFiltersSection(
                 FilterChip(
                     selected = isSelected,
                     onClick = { onPriorityFilterSelect(prio.key) },
-                    label = { Text("${prio.label} Priority") },
-                    shape = RoundedCornerShape(16.dp),
+                    label = {
+                        Text(
+                            text = "${prio.label} Priority",
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                        )
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = chipColors,
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = isSelected,
+                        borderColor = melloColors.borderColor,
+                        selectedBorderColor = melloColors.primaryAccent,
+                        borderWidth = 1.dp,
+                        selectedBorderWidth = 1.5.dp
+                    ),
                     modifier = Modifier.testTag("priority_filter_${prio.key.lowercase()}")
                 )
             }
@@ -487,8 +556,22 @@ private fun TaskFiltersSection(
                 FilterChip(
                     selected = isSelected,
                     onClick = { onCategoryFilterSelect(cat) },
-                    label = { Text(cat) },
-                    shape = RoundedCornerShape(16.dp),
+                    label = {
+                        Text(
+                            text = cat,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                        )
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = chipColors,
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = isSelected,
+                        borderColor = melloColors.borderColor,
+                        selectedBorderColor = melloColors.primaryAccent,
+                        borderWidth = 1.dp,
+                        selectedBorderWidth = 1.5.dp
+                    ),
                     modifier = Modifier.testTag("category_filter_${cat.lowercase()}")
                 )
             }
@@ -504,7 +587,7 @@ private fun TaskItemCard(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val isDark = LocalIsDarkTheme.current
+    val melloColors = LocalMelloColors.current
     val checkScale by animateFloatAsState(
         targetValue = if (task.isCompleted) 1.08f else 1.0f,
         animationSpec = spring(
@@ -515,34 +598,35 @@ private fun TaskItemCard(
     )
 
     val (prioBg, prioText) = when (TaskPriorityOption.fromKey(task.priority)) {
-        TaskPriorityOption.High -> if (isDark) PriorityHighBgDark to PriorityHighTextDark else PriorityHighBgLight to PriorityHighTextLight
-        TaskPriorityOption.Medium -> if (isDark) PriorityMediumBgDark to PriorityMediumTextDark else PriorityMediumBgLight to PriorityMediumTextLight
-        TaskPriorityOption.Low -> if (isDark) PriorityLowBgDark to PriorityLowTextDark else PriorityLowBgLight to PriorityLowTextLight
+        TaskPriorityOption.High -> melloColors.errorContainer to melloColors.error
+        TaskPriorityOption.Medium -> melloColors.warningContainer to melloColors.warning
+        TaskPriorityOption.Low -> melloColors.successContainer to melloColors.success
     }
 
     val isOverdue = !task.isCompleted && task.dueDateEpochDay in 1 until todayEpochDay
+    val isDueToday = !task.isCompleted && task.dueDateEpochDay == todayEpochDay
 
     Card(
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (task.isCompleted) {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                melloColors.sidebarBackground
             } else {
-                MaterialTheme.colorScheme.surface
+                melloColors.primaryCardBackground
             }
         ),
         modifier = Modifier
             .fillMaxWidth()
             .border(
                 width = 1.dp,
-                color = if (isOverdue) {
-                    MaterialTheme.colorScheme.error.copy(alpha = 0.5f)
-                } else {
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+                color = when {
+                    isOverdue -> melloColors.error.copy(alpha = 0.65f)
+                    task.isCompleted -> melloColors.borderColor.copy(alpha = 0.6f)
+                    else -> melloColors.borderColor
                 },
-                shape = RoundedCornerShape(22.dp)
+                shape = RoundedCornerShape(18.dp)
             )
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
             .testTag("task_item_card_${task.id}")
     ) {
@@ -556,15 +640,15 @@ private fun TaskItemCard(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .scale(checkScale)
-                    .size(28.dp)
+                    .size(26.dp)
                     .clip(CircleShape)
                     .background(
-                        if (task.isCompleted) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                        if (task.isCompleted) melloColors.success
+                        else melloColors.elevatedSurfaceBackground
                     )
                     .border(
-                        width = 2.dp,
-                        color = MaterialTheme.colorScheme.primary,
+                        width = 1.5.dp,
+                        color = if (task.isCompleted) melloColors.success else melloColors.primaryAccent,
                         shape = CircleShape
                     )
                     .clickable(onClick = onToggleComplete)
@@ -575,7 +659,7 @@ private fun TaskItemCard(
                     Icon(
                         imageVector = Icons.Filled.Check,
                         contentDescription = "Completed",
-                        tint = MaterialTheme.colorScheme.onPrimary,
+                        tint = melloColors.mainBackground,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -588,9 +672,9 @@ private fun TaskItemCard(
                     text = task.title,
                     style = MaterialTheme.typography.titleMedium,
                     color = if (task.isCompleted) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        melloColors.secondaryText
                     } else {
-                        MaterialTheme.colorScheme.onSurface
+                        melloColors.primaryText
                     },
                     textDecoration = if (task.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
                     maxLines = 2,
@@ -598,37 +682,47 @@ private fun TaskItemCard(
                 )
 
                 if (task.description.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(3.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = task.description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = melloColors.secondaryText,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(10.dp)
+                        color = melloColors.elevatedSurfaceBackground,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.border(
+                            width = 1.dp,
+                            color = melloColors.borderColor,
+                            shape = RoundedCornerShape(8.dp)
+                        )
                     ) {
                         Text(
                             text = task.category,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = melloColors.primaryText,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
 
                     Surface(
                         color = prioBg,
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.border(
+                            width = 1.dp,
+                            color = prioText.copy(alpha = 0.35f),
+                            shape = RoundedCornerShape(8.dp)
+                        )
                     ) {
                         Text(
                             text = task.priority,
@@ -647,13 +741,24 @@ private fun TaskItemCard(
                                 append(task.dueTime)
                             }
                         }
+                        val dueBg = when {
+                            isOverdue -> melloColors.errorContainer
+                            isDueToday -> melloColors.warningContainer
+                            else -> melloColors.elevatedSurfaceBackground
+                        }
+                        val dueText = when {
+                            isOverdue -> melloColors.error
+                            isDueToday -> melloColors.warning
+                            else -> melloColors.secondaryText
+                        }
                         Surface(
-                            color = if (isOverdue) {
-                                MaterialTheme.colorScheme.errorContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceVariant
-                            },
-                            shape = RoundedCornerShape(10.dp)
+                            color = dueBg,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.border(
+                                width = 1.dp,
+                                color = if (isOverdue || isDueToday) dueText.copy(alpha = 0.35f) else melloColors.borderColor,
+                                shape = RoundedCornerShape(8.dp)
+                            )
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -662,14 +767,15 @@ private fun TaskItemCard(
                                 Icon(
                                     imageVector = if (task.hasReminder) Icons.Filled.NotificationsActive else Icons.Filled.CalendarToday,
                                     contentDescription = null,
-                                    tint = if (isOverdue) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = dueText,
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = badgeLabel,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (isOverdue) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = dueText,
+                                    fontWeight = if (isOverdue || isDueToday) FontWeight.SemiBold else FontWeight.Normal
                                 )
                             }
                         }
@@ -684,7 +790,7 @@ private fun TaskItemCard(
                 Icon(
                     imageVector = Icons.Filled.DeleteOutline,
                     contentDescription = stringResource(R.string.delete),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = melloColors.secondaryText
                 )
             }
         }
@@ -697,18 +803,19 @@ private fun EmptyTasksCard(
     onClearFilters: () -> Unit,
     onCreateTask: () -> Unit
 ) {
+    val melloColors = LocalMelloColors.current
     Card(
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = melloColors.primaryCardBackground
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 12.dp)
+            .padding(top = 8.dp)
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                shape = RoundedCornerShape(26.dp)
+                color = melloColors.borderColor,
+                shape = RoundedCornerShape(20.dp)
             )
     ) {
         Column(
@@ -719,23 +826,24 @@ private fun EmptyTasksCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(64.dp)
+                    .size(60.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .background(melloColors.elevatedSurfaceBackground)
+                    .border(1.dp, melloColors.borderColor, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Outlined.CheckCircle,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp)
+                    tint = melloColors.primaryAccent,
+                    modifier = Modifier.size(30.dp)
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = if (hasActiveFilters) "No matching tasks" else stringResource(R.string.empty_tasks_title),
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = melloColors.primaryText
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -745,26 +853,38 @@ private fun EmptyTasksCard(
                     stringResource(R.string.empty_tasks_subtitle)
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = melloColors.secondaryText,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(20.dp))
             if (hasActiveFilters) {
                 OutlinedButton(
                     onClick = onClearFilters,
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, melloColors.borderColor),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = melloColors.elevatedSurfaceBackground,
+                        contentColor = melloColors.primaryText
+                    )
                 ) {
                     Text("Reset Filters")
                 }
             } else {
                 Button(
                     onClick = onCreateTask,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = melloColors.primaryAccent,
+                        contentColor = melloColors.mainBackground
+                    ),
                     modifier = Modifier.testTag("empty_state_add_task_button")
                 ) {
                     Icon(imageVector = Icons.Filled.Add, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.new_task))
+                    Text(
+                        text = stringResource(R.string.new_task),
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }
@@ -789,6 +909,7 @@ fun TaskEditorBottomSheet(
     onDelete: (() -> Unit)?
 ) {
     val context = LocalContext.current
+    val melloColors = LocalMelloColors.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var title by remember(existingTask) { mutableStateOf(existingTask?.title ?: "") }
@@ -810,11 +931,33 @@ fun TaskEditorBottomSheet(
         hasReminder = isGranted
     }
 
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = melloColors.primaryText,
+        unfocusedTextColor = melloColors.primaryText,
+        focusedContainerColor = melloColors.elevatedSurfaceBackground,
+        unfocusedContainerColor = melloColors.elevatedSurfaceBackground,
+        focusedBorderColor = melloColors.primaryAccent,
+        unfocusedBorderColor = melloColors.borderColor,
+        focusedLabelColor = melloColors.primaryAccent,
+        unfocusedLabelColor = melloColors.secondaryText,
+        focusedSupportingTextColor = melloColors.secondaryText,
+        unfocusedSupportingTextColor = melloColors.secondaryText,
+        cursorColor = melloColors.primaryAccent
+    )
+
+    val chipColors = FilterChipDefaults.filterChipColors(
+        containerColor = melloColors.elevatedSurfaceBackground,
+        labelColor = melloColors.secondaryText,
+        selectedContainerColor = melloColors.primaryAccent.copy(alpha = 0.18f),
+        selectedLabelColor = melloColors.primaryAccent
+    )
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        containerColor = melloColors.primaryCardBackground,
+        contentColor = melloColors.primaryText,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
         Column(
             modifier = Modifier
@@ -831,6 +974,7 @@ fun TaskEditorBottomSheet(
                 Text(
                     text = if (existingTask == null) stringResource(R.string.new_task) else stringResource(R.string.edit_task),
                     style = MaterialTheme.typography.headlineSmall,
+                    color = melloColors.primaryText,
                     fontWeight = FontWeight.Bold
                 )
                 if (onDelete != null) {
@@ -838,12 +982,13 @@ fun TaskEditorBottomSheet(
                         Icon(
                             imageVector = Icons.Filled.DeleteOutline,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error
+                            tint = melloColors.error
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = stringResource(R.string.delete),
-                            color = MaterialTheme.colorScheme.error
+                            color = melloColors.error,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -855,7 +1000,8 @@ fun TaskEditorBottomSheet(
                 label = { Text("Task title *") },
                 supportingText = { Text("${title.length}/200") },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = textFieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("task_title_input")
@@ -868,7 +1014,8 @@ fun TaskEditorBottomSheet(
                 supportingText = { Text("${description.length}/1000") },
                 minLines = 2,
                 maxLines = 4,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = textFieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("task_description_input")
@@ -878,6 +1025,7 @@ fun TaskEditorBottomSheet(
                 Text(
                     text = "Priority",
                     style = MaterialTheme.typography.titleSmall,
+                    color = melloColors.primaryText,
                     fontWeight = FontWeight.SemiBold
                 )
                 Row(
@@ -886,6 +1034,11 @@ fun TaskEditorBottomSheet(
                 ) {
                     TaskPriorityOption.entries.forEach { option ->
                         val selected = priority.equals(option.key, ignoreCase = true)
+                        val prioAccent = when (option) {
+                            TaskPriorityOption.High -> melloColors.error
+                            TaskPriorityOption.Medium -> melloColors.warning
+                            TaskPriorityOption.Low -> melloColors.success
+                        }
                         FilterChip(
                             selected = selected,
                             onClick = { priority = option.key },
@@ -893,10 +1046,25 @@ fun TaskEditorBottomSheet(
                                 Text(
                                     text = option.label,
                                     modifier = Modifier.fillMaxWidth(),
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                 )
                             },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = melloColors.elevatedSurfaceBackground,
+                                labelColor = melloColors.secondaryText,
+                                selectedContainerColor = prioAccent.copy(alpha = 0.18f),
+                                selectedLabelColor = prioAccent
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = selected,
+                                borderColor = melloColors.borderColor,
+                                selectedBorderColor = prioAccent,
+                                borderWidth = 1.dp,
+                                selectedBorderWidth = 1.5.dp
+                            ),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("task_priority_chip_${option.key.lowercase()}")
@@ -909,6 +1077,7 @@ fun TaskEditorBottomSheet(
                 Text(
                     text = "Category",
                     style = MaterialTheme.typography.titleSmall,
+                    color = melloColors.primaryText,
                     fontWeight = FontWeight.SemiBold
                 )
                 FlowRow(
@@ -916,21 +1085,50 @@ fun TaskEditorBottomSheet(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     availableCategories.forEach { category ->
+                        val isSelected = !showCustomCategoryInput && selectedCategory.equals(category, ignoreCase = true)
                         FilterChip(
-                            selected = !showCustomCategoryInput && selectedCategory.equals(category, ignoreCase = true),
+                            selected = isSelected,
                             onClick = {
                                 showCustomCategoryInput = false
                                 selectedCategory = category
                             },
-                            label = { Text(category) },
-                            shape = RoundedCornerShape(14.dp)
+                            label = {
+                                Text(
+                                    text = category,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                )
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = chipColors,
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = isSelected,
+                                borderColor = melloColors.borderColor,
+                                selectedBorderColor = melloColors.primaryAccent,
+                                borderWidth = 1.dp,
+                                selectedBorderWidth = 1.5.dp
+                            )
                         )
                     }
                     FilterChip(
                         selected = showCustomCategoryInput,
                         onClick = { showCustomCategoryInput = !showCustomCategoryInput },
-                        label = { Text("+ Custom") },
-                        shape = RoundedCornerShape(14.dp),
+                        label = {
+                            Text(
+                                text = "+ Custom",
+                                fontWeight = if (showCustomCategoryInput) FontWeight.Bold else FontWeight.Medium
+                            )
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = chipColors,
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = showCustomCategoryInput,
+                            borderColor = melloColors.borderColor,
+                            selectedBorderColor = melloColors.primaryAccent,
+                            borderWidth = 1.dp,
+                            selectedBorderWidth = 1.5.dp
+                        ),
                         modifier = Modifier.testTag("custom_category_chip")
                     )
                 }
@@ -941,7 +1139,8 @@ fun TaskEditorBottomSheet(
                         onValueChange = { if (it.length <= 40) customCategoryText = it },
                         label = { Text("Custom category name (up to 40 chars)") },
                         singleLine = true,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = textFieldColors,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("custom_category_input")
@@ -953,6 +1152,7 @@ fun TaskEditorBottomSheet(
                 Text(
                     text = "Due Date & Time",
                     style = MaterialTheme.typography.titleSmall,
+                    color = melloColors.primaryText,
                     fontWeight = FontWeight.SemiBold
                 )
                 Row(
@@ -961,12 +1161,18 @@ fun TaskEditorBottomSheet(
                 ) {
                     OutlinedButton(
                         onClick = { showDatePicker = true },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, melloColors.borderColor),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = melloColors.elevatedSurfaceBackground,
+                            contentColor = melloColors.primaryText
+                        ),
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
                             imageVector = Icons.Filled.CalendarToday,
                             contentDescription = null,
+                            tint = melloColors.primaryAccent,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -982,12 +1188,20 @@ fun TaskEditorBottomSheet(
                     OutlinedButton(
                         onClick = { showTimePicker = true },
                         enabled = dueDateEpochDay > 0L,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, melloColors.borderColor),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = melloColors.elevatedSurfaceBackground,
+                            contentColor = melloColors.primaryText,
+                            disabledContainerColor = melloColors.sidebarBackground,
+                            disabledContentColor = melloColors.secondaryText
+                        ),
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
                             imageVector = Icons.Filled.AccessTime,
                             contentDescription = null,
+                            tint = if (dueDateEpochDay > 0L) melloColors.primaryAccent else melloColors.secondaryText,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -996,19 +1210,19 @@ fun TaskEditorBottomSheet(
                 }
 
                 if (dueDateEpochDay > 0L) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        TextButton(onClick = {
-                            dueDateEpochDay = 0L
-                            dueTime = ""
-                            hasReminder = false
-                        }) {
-                            Text("Clear due date")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(
+                            onClick = {
+                                dueDateEpochDay = 0L
+                                dueTime = ""
+                                hasReminder = false
+                            }
+                        ) {
+                            Text("Clear due date", color = melloColors.secondaryText)
                         }
                         if (dueTime.isNotBlank()) {
                             TextButton(onClick = { dueTime = "" }) {
-                                Text("Clear time")
+                                Text("Clear time", color = melloColors.secondaryText)
                             }
                         }
                     }
@@ -1016,11 +1230,13 @@ fun TaskEditorBottomSheet(
             }
 
             Card(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                    containerColor = melloColors.elevatedSurfaceBackground
                 ),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, melloColors.borderColor, RoundedCornerShape(16.dp))
             ) {
                 Row(
                     modifier = Modifier
@@ -1036,13 +1252,14 @@ fun TaskEditorBottomSheet(
                         Icon(
                             imageVector = Icons.Filled.NotificationsActive,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = melloColors.primaryAccent
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
                                 text = "Local Notification Reminder",
-                                style = MaterialTheme.typography.titleSmall
+                                style = MaterialTheme.typography.titleSmall,
+                                color = melloColors.primaryText
                             )
                             Text(
                                 text = if (dueDateEpochDay <= 0L) {
@@ -1051,13 +1268,20 @@ fun TaskEditorBottomSheet(
                                     "Remind me on ${DateUtils.formatEpochDayBadge(dueDateEpochDay)} at ${dueTime.ifBlank { "09:00" }}"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = melloColors.secondaryText
                             )
                         }
                     }
                     Switch(
                         checked = hasReminder && dueDateEpochDay > 0L,
                         enabled = dueDateEpochDay > 0L,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = melloColors.mainBackground,
+                            checkedTrackColor = melloColors.primaryAccent,
+                            uncheckedThumbColor = melloColors.secondaryText,
+                            uncheckedTrackColor = melloColors.primaryCardBackground,
+                            uncheckedBorderColor = melloColors.borderColor
+                        ),
                         onCheckedChange = { wantReminder ->
                             if (wantReminder && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                 val granted = ContextCompat.checkSelfPermission(
@@ -1086,10 +1310,15 @@ fun TaskEditorBottomSheet(
             ) {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, melloColors.borderColor),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = melloColors.elevatedSurfaceBackground,
+                        contentColor = melloColors.primaryText
+                    ),
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp)
+                        .height(50.dp)
                 ) {
                     Text(stringResource(R.string.cancel))
                 }
@@ -1111,10 +1340,16 @@ fun TaskEditorBottomSheet(
                         )
                     },
                     enabled = title.trim().isNotEmpty(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = melloColors.primaryAccent,
+                        contentColor = melloColors.mainBackground,
+                        disabledContainerColor = melloColors.elevatedSurfaceBackground,
+                        disabledContentColor = melloColors.secondaryText
+                    ),
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp)
+                        .height(50.dp)
                         .testTag("save_task_button")
                 ) {
                     Text(
@@ -1135,6 +1370,9 @@ fun TaskEditorBottomSheet(
         val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
+            colors = DatePickerDefaults.colors(
+                containerColor = melloColors.primaryCardBackground
+            ),
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1144,16 +1382,29 @@ fun TaskEditorBottomSheet(
                         showDatePicker = false
                     }
                 ) {
-                    Text("OK")
+                    Text("OK", color = melloColors.primaryAccent, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text(stringResource(R.string.cancel))
+                    Text(stringResource(R.string.cancel), color = melloColors.secondaryText)
                 }
             }
         ) {
-            DatePicker(state = datePickerState)
+            DatePicker(
+                state = datePickerState,
+                colors = DatePickerDefaults.colors(
+                    containerColor = melloColors.primaryCardBackground,
+                    titleContentColor = melloColors.secondaryText,
+                    headlineContentColor = melloColors.primaryText,
+                    weekdayContentColor = melloColors.secondaryText,
+                    dayContentColor = melloColors.primaryText,
+                    selectedDayContainerColor = melloColors.primaryAccent,
+                    selectedDayContentColor = melloColors.mainBackground,
+                    todayContentColor = melloColors.primaryAccent,
+                    todayDateBorderColor = melloColors.primaryAccent
+                )
+            )
         }
     }
 
@@ -1168,6 +1419,9 @@ fun TaskEditorBottomSheet(
         )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
+            containerColor = melloColors.primaryCardBackground,
+            titleContentColor = melloColors.primaryText,
+            textContentColor = melloColors.primaryText,
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1180,16 +1434,30 @@ fun TaskEditorBottomSheet(
                         showTimePicker = false
                     }
                 ) {
-                    Text("OK")
+                    Text("OK", color = melloColors.primaryAccent, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showTimePicker = false }) {
-                    Text(stringResource(R.string.cancel))
+                    Text(stringResource(R.string.cancel), color = melloColors.secondaryText)
                 }
             },
             title = { Text("Select Due Time") },
-            text = { TimePicker(state = timePickerState) }
+            text = {
+                TimePicker(
+                    state = timePickerState,
+                    colors = TimePickerDefaults.colors(
+                        clockDialColor = melloColors.elevatedSurfaceBackground,
+                        clockDialSelectedContentColor = melloColors.mainBackground,
+                        clockDialUnselectedContentColor = melloColors.primaryText,
+                        selectorColor = melloColors.primaryAccent,
+                        timeSelectorSelectedContainerColor = melloColors.elevatedSurfaceBackground,
+                        timeSelectorUnselectedContainerColor = melloColors.sidebarBackground,
+                        timeSelectorSelectedContentColor = melloColors.primaryAccent,
+                        timeSelectorUnselectedContentColor = melloColors.secondaryText
+                    )
+                )
+            }
         )
     }
 }

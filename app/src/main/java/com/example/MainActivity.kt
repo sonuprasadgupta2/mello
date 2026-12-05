@@ -6,8 +6,10 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +34,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -39,13 +42,16 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -81,6 +87,7 @@ import com.example.ui.screens.HabitsScreen
 import com.example.ui.screens.InsightsScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TasksScreen
+import com.example.ui.theme.LocalMelloColors
 import com.example.ui.theme.MelloTheme
 import com.example.ui.theme.PastelThemeOption
 import com.example.viewmodel.MelloViewModel
@@ -135,9 +142,9 @@ class MainActivity : ComponentActivity() {
             )
             val systemDark = isSystemInDarkTheme()
             val isDark = when (themePrefs.darkMode) {
+                DarkModePreference.Dark -> true
                 DarkModePreference.System -> systemDark
                 DarkModePreference.Light -> false
-                DarkModePreference.Dark -> true
             }
 
             MelloTheme(
@@ -221,6 +228,7 @@ fun MelloAuthenticatedMainScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
+    val melloColors = LocalMelloColors.current
 
     val tasksState by viewModel.tasksState.collectAsStateWithLifecycle()
     val habitsState by viewModel.habitsState.collectAsStateWithLifecycle()
@@ -251,99 +259,141 @@ fun MelloAuthenticatedMainScreen(
         }
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(melloColors.mainBackground)
+    ) {
         val isWideScreen = maxWidth >= 600.dp
 
         Scaffold(
+            containerColor = melloColors.mainBackground,
             contentWindowInsets = WindowInsets.safeDrawing,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(34.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.AutoAwesome,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(7.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    },
-                    actions = {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            modifier = Modifier
-                                .padding(end = 16.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Spacer(
-                                    modifier = Modifier
-                                        .size(10.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primary)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = themePreferences.pastelTheme.key,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState) { data ->
+                    Snackbar(
+                        snackbarData = data,
+                        containerColor = melloColors.elevatedSurfaceBackground,
+                        contentColor = melloColors.primaryText,
+                        actionColor = melloColors.primaryAccent,
+                        shape = RoundedCornerShape(14.dp)
                     )
-                )
+                }
+            },
+            topBar = {
+                Column(modifier = Modifier.background(melloColors.mainBackground)) {
+                    TopAppBar(
+                        title = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(RoundedCornerShape(11.dp))
+                                        .background(melloColors.elevatedSurfaceBackground)
+                                        .border(
+                                            width = 1.dp,
+                                            color = melloColors.borderColor,
+                                            shape = RoundedCornerShape(11.dp)
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.AutoAwesome,
+                                        contentDescription = null,
+                                        tint = melloColors.primaryAccent,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Text(
+                                    text = stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = melloColors.primaryText,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        },
+                        actions = {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = melloColors.primaryCardBackground,
+                                modifier = Modifier
+                                    .padding(end = 16.dp)
+                                    .border(
+                                        width = 1.dp,
+                                        color = melloColors.borderColor,
+                                        shape = RoundedCornerShape(14.dp)
+                                    )
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Spacer(
+                                        modifier = Modifier
+                                            .size(8.dp)
+                                            .clip(CircleShape)
+                                            .background(melloColors.primaryAccent)
+                                    )
+                                    Spacer(modifier = Modifier.width(7.dp))
+                                    Text(
+                                        text = themePreferences.pastelTheme.key,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = melloColors.primaryText,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = melloColors.mainBackground,
+                            titleContentColor = melloColors.primaryText
+                        )
+                    )
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        color = melloColors.borderColor
+                    )
+                }
             },
             bottomBar = {
                 if (!isWideScreen) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 4.dp
-                    ) {
-                        MelloDestination.entries.forEach { dest ->
-                            val selected = currentTab == dest
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { currentTab = dest },
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                        contentDescription = stringResource(dest.labelRes)
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        text = stringResource(dest.labelRes),
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-                                    )
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary
-                                ),
-                                modifier = Modifier.testTag(dest.testTag)
-                            )
+                    Column {
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = melloColors.borderColor
+                        )
+                        NavigationBar(
+                            containerColor = melloColors.sidebarBackground,
+                            tonalElevation = 0.dp
+                        ) {
+                            MelloDestination.entries.forEach { dest ->
+                                val selected = currentTab == dest
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = { currentTab = dest },
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                                            contentDescription = stringResource(dest.labelRes)
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = stringResource(dest.labelRes),
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                    },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        indicatorColor = melloColors.elevatedSurfaceBackground,
+                                        selectedIconColor = melloColors.primaryAccent,
+                                        selectedTextColor = melloColors.primaryAccent,
+                                        unselectedIconColor = melloColors.secondaryText,
+                                        unselectedTextColor = melloColors.secondaryText
+                                    ),
+                                    modifier = Modifier.testTag(dest.testTag)
+                                )
+                            }
                         }
                     }
                 }
@@ -352,11 +402,12 @@ fun MelloAuthenticatedMainScreen(
             Row(
                 modifier = Modifier
                     .fillMaxSize()
+                    .background(melloColors.mainBackground)
                     .padding(innerPadding)
             ) {
                 if (isWideScreen) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = melloColors.sidebarBackground,
                         modifier = Modifier.fillMaxHeight()
                     ) {
                         Column(
@@ -374,17 +425,35 @@ fun MelloAuthenticatedMainScreen(
                                             contentDescription = stringResource(dest.labelRes)
                                         )
                                     },
-                                    label = { Text(stringResource(dest.labelRes)) },
+                                    label = {
+                                        Text(
+                                            text = stringResource(dest.labelRes),
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                    },
+                                    colors = NavigationRailItemDefaults.colors(
+                                        indicatorColor = melloColors.elevatedSurfaceBackground,
+                                        selectedIconColor = melloColors.primaryAccent,
+                                        selectedTextColor = melloColors.primaryAccent,
+                                        unselectedIconColor = melloColors.secondaryText,
+                                        unselectedTextColor = melloColors.secondaryText
+                                    ),
                                     modifier = Modifier.testTag(dest.testTag)
                                 )
                             }
                         }
                     }
+                    VerticalDivider(
+                        thickness = 1.dp,
+                        color = melloColors.borderColor,
+                        modifier = Modifier.fillMaxHeight()
+                    )
                 }
 
                 val screenModifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
+                    .background(melloColors.mainBackground)
 
                 when (currentTab) {
                     MelloDestination.Tasks -> {

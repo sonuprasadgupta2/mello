@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,19 +34,23 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -72,6 +77,7 @@ import com.example.data.HabitIconOption
 import com.example.data.HabitLog
 import com.example.data.UiState
 import com.example.ui.theme.LocalIsDarkTheme
+import com.example.ui.theme.LocalMelloColors
 import com.example.ui.theme.PastelThemeOption
 import com.example.util.DateUtils
 
@@ -95,6 +101,7 @@ fun HabitsScreen(
     onDeleteHabit: (Habit, List<HabitLog>) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val melloColors = LocalMelloColors.current
     val todayEpochDay = remember { DateUtils.todayEpochDay() }
     val selectedDateStr = remember(selectedEpochDay) { DateUtils.epochDayToYyyyMmDd(selectedEpochDay) }
     val sevenDayStrip = remember(todayEpochDay) {
@@ -104,11 +111,18 @@ fun HabitsScreen(
     var showHabitSheet by remember { mutableStateOf(false) }
     var editingHabit by remember { mutableStateOf<Habit?>(null) }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(melloColors.mainBackground)
+    ) {
         when (habitsState) {
             is UiState.Loading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(modifier = Modifier.testTag("habits_loading_indicator"))
+                    CircularProgressIndicator(
+                        color = melloColors.primaryAccent,
+                        modifier = Modifier.testTag("habits_loading_indicator")
+                    )
                 }
             }
             is UiState.Error -> {
@@ -119,13 +133,18 @@ fun HabitsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Card(
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = melloColors.errorContainer),
+                        modifier = Modifier.border(
+                            width = 1.dp,
+                            color = melloColors.error.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(18.dp)
+                        )
                     ) {
                         Text(
                             text = habitsState.message,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            color = melloColors.error,
                             modifier = Modifier.padding(20.dp),
                             textAlign = TextAlign.Center
                         )
@@ -157,7 +176,7 @@ fun HabitsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .testTag("habits_list"),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     item {
@@ -181,7 +200,19 @@ fun HabitsScreen(
                                     selected = showInactiveHabits,
                                     onClick = onToggleShowInactive,
                                     label = { Text(if (showInactiveHabits) "Showing Archived" else "Show Archived") },
-                                    shape = RoundedCornerShape(14.dp)
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        containerColor = melloColors.primaryCardBackground,
+                                        labelColor = melloColors.secondaryText,
+                                        selectedContainerColor = melloColors.elevatedSurfaceBackground,
+                                        selectedLabelColor = melloColors.primaryAccent
+                                    ),
+                                    border = FilterChipDefaults.filterChipBorder(
+                                        enabled = true,
+                                        selected = showInactiveHabits,
+                                        borderColor = melloColors.borderColor,
+                                        selectedBorderColor = melloColors.primaryAccent
+                                    )
                                 )
                             }
                         }
@@ -207,7 +238,7 @@ fun HabitsScreen(
                                 DateUtils.calculateCurrentStreak(completedDatesSet, todayEpochDay)
                             }
 
-                            PastelHabitCard(
+                            BalancedHabitCard(
                                 habit = habit,
                                 sevenDayStrip = sevenDayStrip,
                                 completedDatesSet = completedDatesSet,
@@ -236,9 +267,9 @@ fun HabitsScreen(
                 editingHabit = null
                 showHabitSheet = true
             },
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            shape = RoundedCornerShape(20.dp),
+            containerColor = melloColors.primaryAccent,
+            contentColor = melloColors.mainBackground,
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(20.dp)
@@ -288,17 +319,18 @@ private fun SevenDayCalendarStripCard(
     totalHabitsCount: Int,
     onSelectDay: (Long) -> Unit
 ) {
+    val melloColors = LocalMelloColors.current
     Card(
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = melloColors.primaryCardBackground
         ),
         modifier = Modifier
             .fillMaxWidth()
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                shape = RoundedCornerShape(26.dp)
+                color = melloColors.borderColor,
+                shape = RoundedCornerShape(20.dp)
             )
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -311,22 +343,32 @@ private fun SevenDayCalendarStripCard(
                     Text(
                         text = "Daily Rituals",
                         style = MaterialTheme.typography.headlineSmall,
+                        color = melloColors.primaryText,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = DateUtils.formatEpochDayFull(selectedEpochDay),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = melloColors.secondaryText
                     )
                 }
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
+                    shape = RoundedCornerShape(14.dp),
+                    color = melloColors.elevatedSurfaceBackground,
+                    modifier = Modifier.border(
+                        width = 1.dp,
+                        color = melloColors.borderColor,
+                        shape = RoundedCornerShape(14.dp)
+                    )
                 ) {
                     Text(
                         text = "$completedCount / $totalHabitsCount Checked",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = if (completedCount > 0 && completedCount == totalHabitsCount) {
+                            melloColors.success
+                        } else {
+                            melloColors.primaryAccent
+                        },
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
@@ -347,13 +389,21 @@ private fun SevenDayCalendarStripCard(
                         modifier = Modifier
                             .weight(1f)
                             .padding(horizontal = 2.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(
                                 when {
-                                    isSelected -> MaterialTheme.colorScheme.primary
-                                    isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                                    else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                                    isSelected -> melloColors.primaryAccent
+                                    else -> melloColors.elevatedSurfaceBackground
                                 }
+                            )
+                            .border(
+                                width = 1.dp,
+                                color = when {
+                                    isSelected -> melloColors.primaryAccent
+                                    isToday -> melloColors.primaryAccent.copy(alpha = 0.65f)
+                                    else -> melloColors.borderColor
+                                },
+                                shape = RoundedCornerShape(14.dp)
                             )
                             .clickable { onSelectDay(dayEpoch) }
                             .padding(vertical = 10.dp)
@@ -363,9 +413,9 @@ private fun SevenDayCalendarStripCard(
                             text = DateUtils.dayOfWeekShort(dayEpoch),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (isSelected) {
-                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
+                                melloColors.mainBackground
                             } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                melloColors.secondaryText
                             }
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -374,9 +424,9 @@ private fun SevenDayCalendarStripCard(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = if (isSelected) {
-                                MaterialTheme.colorScheme.onPrimary
+                                melloColors.mainBackground
                             } else {
-                                MaterialTheme.colorScheme.onSurface
+                                melloColors.primaryText
                             }
                         )
                     }
@@ -387,7 +437,7 @@ private fun SevenDayCalendarStripCard(
 }
 
 @Composable
-private fun PastelHabitCard(
+private fun BalancedHabitCard(
     habit: Habit,
     sevenDayStrip: List<Long>,
     completedDatesSet: Set<String>,
@@ -399,9 +449,8 @@ private fun PastelHabitCard(
     onEdit: () -> Unit
 ) {
     val isDark = LocalIsDarkTheme.current
+    val melloColors = LocalMelloColors.current
     val pastelOption = PastelThemeOption.fromKey(habit.color)
-    val cardBg = if (isDark) pastelOption.cardBgDark else pastelOption.cardBgLight
-    val cardBorder = if (isDark) pastelOption.cardBorderDark else pastelOption.cardBorderLight
     val cardAccent = if (isDark) pastelOption.cardAccentDark else pastelOption.cardAccentLight
     val iconOption = HabitIconOption.fromKey(habit.iconName)
 
@@ -415,12 +464,16 @@ private fun PastelHabitCard(
     )
 
     Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = cardBg),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = melloColors.primaryCardBackground),
         modifier = Modifier
             .fillMaxWidth()
-            .border(width = 1.5.dp, color = cardBorder, shape = RoundedCornerShape(24.dp))
-            .clip(RoundedCornerShape(24.dp))
+            .border(
+                width = 1.dp,
+                color = if (isCompletedOnSelected) cardAccent.copy(alpha = 0.65f) else melloColors.borderColor,
+                shape = RoundedCornerShape(20.dp)
+            )
+            .clip(RoundedCornerShape(20.dp))
             .clickable(onClick = onEdit)
             .testTag("habit_card_${habit.id}")
     ) {
@@ -431,16 +484,17 @@ private fun PastelHabitCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(cardAccent.copy(alpha = 0.16f)),
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(melloColors.elevatedSurfaceBackground)
+                        .border(1.dp, cardAccent.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = iconOption.icon,
                         contentDescription = iconOption.label,
                         tint = cardAccent,
-                        modifier = Modifier.size(26.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
 
@@ -454,7 +508,7 @@ private fun PastelHabitCard(
                         Text(
                             text = habit.title,
                             style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = melloColors.primaryText,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -462,8 +516,13 @@ private fun PastelHabitCard(
                         )
                         if (currentStreak > 0) {
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = cardAccent.copy(alpha = 0.18f)
+                                shape = RoundedCornerShape(10.dp),
+                                color = melloColors.warningContainer,
+                                modifier = Modifier.border(
+                                    width = 1.dp,
+                                    color = melloColors.warning.copy(alpha = 0.4f),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -472,14 +531,14 @@ private fun PastelHabitCard(
                                     Icon(
                                         imageVector = Icons.Filled.LocalFireDepartment,
                                         contentDescription = "Streak",
-                                        tint = cardAccent,
-                                        modifier = Modifier.size(14.dp)
+                                        tint = melloColors.warning,
+                                        modifier = Modifier.size(13.dp)
                                     )
                                     Spacer(modifier = Modifier.width(3.dp))
                                     Text(
                                         text = "${currentStreak}d",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = cardAccent,
+                                        color = melloColors.warning,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -488,11 +547,11 @@ private fun PastelHabitCard(
                     }
 
                     if (habit.description.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(3.dp))
                         Text(
                             text = habit.description,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = melloColors.secondaryText,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -505,16 +564,16 @@ private fun PastelHabitCard(
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .scale(checkScale)
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(14.dp))
                         .background(
                             if (isCompletedOnSelected) cardAccent
-                            else MaterialTheme.colorScheme.surface.copy(alpha = 0.75f)
+                            else melloColors.elevatedSurfaceBackground
                         )
                         .border(
-                            width = 2.dp,
-                            color = cardAccent,
-                            shape = RoundedCornerShape(16.dp)
+                            width = 1.5.dp,
+                            color = if (isCompletedOnSelected) cardAccent else melloColors.borderColor,
+                            shape = RoundedCornerShape(14.dp)
                         )
                         .clickable(onClick = onToggleSelectedDate)
                         .testTag("habit_check_button_${habit.id}"),
@@ -524,11 +583,11 @@ private fun PastelHabitCard(
                         imageVector = Icons.Filled.Check,
                         contentDescription = if (isCompletedOnSelected) "Completed on $selectedDateStr" else "Mark completed",
                         tint = if (isCompletedOnSelected) {
-                            MaterialTheme.colorScheme.surface
+                            melloColors.mainBackground
                         } else {
-                            cardAccent.copy(alpha = 0.45f)
+                            melloColors.secondaryText
                         },
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -536,7 +595,12 @@ private fun PastelHabitCard(
             Spacer(modifier = Modifier.height(14.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(melloColors.sidebarBackground)
+                    .border(1.dp, melloColors.borderColor, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -547,14 +611,14 @@ private fun PastelHabitCard(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable { onToggleSpecificDate(dateStr, isDone) }
-                            .padding(horizontal = 6.dp, vertical = 4.dp)
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
                             text = DateUtils.dayOfWeekShort(dayEpoch).take(1),
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (isSelected) cardAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (isSelected) cardAccent else melloColors.secondaryText,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -564,11 +628,15 @@ private fun PastelHabitCard(
                                 .clip(CircleShape)
                                 .background(
                                     if (isDone) cardAccent
-                                    else MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
+                                    else melloColors.elevatedSurfaceBackground
                                 )
                                 .border(
-                                    width = if (isSelected) 2.dp else 1.dp,
-                                    color = cardAccent.copy(alpha = if (isSelected) 1f else 0.45f),
+                                    width = if (isSelected) 1.5.dp else 1.dp,
+                                    color = when {
+                                        isSelected -> cardAccent
+                                        isDone -> cardAccent
+                                        else -> melloColors.borderColor
+                                    },
                                     shape = CircleShape
                                 ),
                             contentAlignment = Alignment.Center
@@ -577,7 +645,7 @@ private fun PastelHabitCard(
                                 Icon(
                                     imageVector = Icons.Filled.Check,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.surface,
+                                    tint = melloColors.mainBackground,
                                     modifier = Modifier.size(12.dp)
                                 )
                             }
@@ -591,16 +659,17 @@ private fun PastelHabitCard(
 
 @Composable
 private fun EmptyHabitsCard(onCreateHabit: () -> Unit) {
+    val melloColors = LocalMelloColors.current
     Card(
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = melloColors.primaryCardBackground),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 12.dp)
+            .padding(top = 8.dp)
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                shape = RoundedCornerShape(26.dp)
+                color = melloColors.borderColor,
+                shape = RoundedCornerShape(20.dp)
             )
     ) {
         Column(
@@ -611,40 +680,48 @@ private fun EmptyHabitsCard(onCreateHabit: () -> Unit) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(64.dp)
+                    .size(60.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .background(melloColors.elevatedSurfaceBackground)
+                    .border(1.dp, melloColors.borderColor, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Outlined.SelfImprovement,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp)
+                    tint = melloColors.primaryAccent,
+                    modifier = Modifier.size(30.dp)
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.empty_habits_title),
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = melloColors.primaryText
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.empty_habits_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = melloColors.secondaryText,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(20.dp))
             Button(
                 onClick = onCreateHabit,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = melloColors.primaryAccent,
+                    contentColor = melloColors.mainBackground
+                ),
                 modifier = Modifier.testTag("empty_state_add_habit_button")
             ) {
                 Icon(imageVector = Icons.Filled.Add, contentDescription = null)
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.new_habit))
+                Text(
+                    text = stringResource(R.string.new_habit),
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }
@@ -664,6 +741,7 @@ fun HabitEditorBottomSheet(
     ) -> Unit,
     onDelete: (() -> Unit)?
 ) {
+    val melloColors = LocalMelloColors.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var title by remember(existingHabit) { mutableStateOf(existingHabit?.title ?: "") }
@@ -672,11 +750,26 @@ fun HabitEditorBottomSheet(
     var selectedIconName by remember(existingHabit) { mutableStateOf(existingHabit?.iconName ?: "water_drop") }
     var isActive by remember(existingHabit) { mutableStateOf(existingHabit?.isActive ?: true) }
 
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = melloColors.primaryText,
+        unfocusedTextColor = melloColors.primaryText,
+        focusedContainerColor = melloColors.elevatedSurfaceBackground,
+        unfocusedContainerColor = melloColors.elevatedSurfaceBackground,
+        focusedBorderColor = melloColors.primaryAccent,
+        unfocusedBorderColor = melloColors.borderColor,
+        focusedLabelColor = melloColors.primaryAccent,
+        unfocusedLabelColor = melloColors.secondaryText,
+        focusedSupportingTextColor = melloColors.secondaryText,
+        unfocusedSupportingTextColor = melloColors.secondaryText,
+        cursorColor = melloColors.primaryAccent
+    )
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        containerColor = melloColors.primaryCardBackground,
+        contentColor = melloColors.primaryText,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
         Column(
             modifier = Modifier
@@ -693,6 +786,7 @@ fun HabitEditorBottomSheet(
                 Text(
                     text = if (existingHabit == null) stringResource(R.string.new_habit) else stringResource(R.string.edit_habit),
                     style = MaterialTheme.typography.headlineSmall,
+                    color = melloColors.primaryText,
                     fontWeight = FontWeight.Bold
                 )
                 if (onDelete != null) {
@@ -700,12 +794,13 @@ fun HabitEditorBottomSheet(
                         Icon(
                             imageVector = Icons.Filled.DeleteOutline,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error
+                            tint = melloColors.error
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = stringResource(R.string.delete),
-                            color = MaterialTheme.colorScheme.error
+                            color = melloColors.error,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -717,7 +812,8 @@ fun HabitEditorBottomSheet(
                 label = { Text("Habit title *") },
                 supportingText = { Text("${title.length}/120") },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = textFieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("habit_title_input")
@@ -730,7 +826,8 @@ fun HabitEditorBottomSheet(
                 supportingText = { Text("${description.length}/500") },
                 minLines = 2,
                 maxLines = 3,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = textFieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("habit_description_input")
@@ -738,8 +835,9 @@ fun HabitEditorBottomSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Pastel Card Color",
+                    text = "Habit Accent Color",
                     style = MaterialTheme.typography.titleSmall,
+                    color = melloColors.primaryText,
                     fontWeight = FontWeight.SemiBold
                 )
                 Row(
@@ -751,19 +849,19 @@ fun HabitEditorBottomSheet(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(12.dp))
                                 .clickable { selectedColor = option.key }
                                 .padding(6.dp)
                                 .testTag("habit_color_${option.key.lowercase()}")
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
+                                    .size(38.dp)
                                     .clip(CircleShape)
-                                    .background(option.cardBgLight)
+                                    .background(option.cardAccentDark.copy(alpha = 0.22f))
                                     .border(
-                                        width = if (isSelected) 3.dp else 1.5.dp,
-                                        color = if (isSelected) option.lightPrimary else option.cardBorderLight,
+                                        width = if (isSelected) 2.5.dp else 1.5.dp,
+                                        color = if (isSelected) option.cardAccentDark else melloColors.borderColor,
                                         shape = CircleShape
                                     ),
                                 contentAlignment = Alignment.Center
@@ -772,8 +870,15 @@ fun HabitEditorBottomSheet(
                                     Icon(
                                         imageVector = Icons.Filled.Check,
                                         contentDescription = option.key,
-                                        tint = option.lightPrimary,
+                                        tint = option.cardAccentDark,
                                         modifier = Modifier.size(18.dp)
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(14.dp)
+                                            .clip(CircleShape)
+                                            .background(option.cardAccentDark)
                                     )
                                 }
                             }
@@ -781,6 +886,7 @@ fun HabitEditorBottomSheet(
                             Text(
                                 text = option.key,
                                 style = MaterialTheme.typography.labelSmall,
+                                color = if (isSelected) melloColors.primaryText else melloColors.secondaryText,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                             )
                         }
@@ -792,6 +898,7 @@ fun HabitEditorBottomSheet(
                 Text(
                     text = "Habit Icon",
                     style = MaterialTheme.typography.titleSmall,
+                    color = melloColors.primaryText,
                     fontWeight = FontWeight.SemiBold
                 )
                 FlowRow(
@@ -801,14 +908,19 @@ fun HabitEditorBottomSheet(
                     HabitIconOption.entries.forEach { iconOpt ->
                         val isSelected = selectedIconName == iconOpt.key
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(12.dp),
                             color = if (isSelected) {
-                                MaterialTheme.colorScheme.primaryContainer
+                                melloColors.primaryAccent.copy(alpha = 0.18f)
                             } else {
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                melloColors.elevatedSurfaceBackground
                             },
                             modifier = Modifier
-                                .clip(RoundedCornerShape(16.dp))
+                                .border(
+                                    width = if (isSelected) 1.5.dp else 1.dp,
+                                    color = if (isSelected) melloColors.primaryAccent else melloColors.borderColor,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .clip(RoundedCornerShape(12.dp))
                                 .clickable { selectedIconName = iconOpt.key }
                                 .testTag("habit_icon_${iconOpt.key}")
                         ) {
@@ -820,9 +932,9 @@ fun HabitEditorBottomSheet(
                                     imageVector = iconOpt.icon,
                                     contentDescription = iconOpt.label,
                                     tint = if (isSelected) {
-                                        MaterialTheme.colorScheme.primary
+                                        melloColors.primaryAccent
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                        melloColors.secondaryText
                                     },
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -831,10 +943,11 @@ fun HabitEditorBottomSheet(
                                     text = iconOpt.label,
                                     style = MaterialTheme.typography.labelMedium,
                                     color = if (isSelected) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                        melloColors.primaryAccent
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
+                                        melloColors.secondaryText
+                                    },
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                 )
                             }
                         }
@@ -843,26 +956,44 @@ fun HabitEditorBottomSheet(
             }
 
             if (existingHabit != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = melloColors.elevatedSurfaceBackground),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, melloColors.borderColor, RoundedCornerShape(16.dp))
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Active Habit",
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                        Text(
-                            text = "Pause or archive this habit without losing your past streak history",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Active Habit",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = melloColors.primaryText
+                            )
+                            Text(
+                                text = "Pause or archive this habit without losing your past streak history",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = melloColors.secondaryText
+                            )
+                        }
+                        Switch(
+                            checked = isActive,
+                            onCheckedChange = { isActive = it },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = melloColors.mainBackground,
+                                checkedTrackColor = melloColors.primaryAccent,
+                                uncheckedThumbColor = melloColors.secondaryText,
+                                uncheckedTrackColor = melloColors.primaryCardBackground,
+                                uncheckedBorderColor = melloColors.borderColor
+                            )
                         )
                     }
-                    Switch(
-                        checked = isActive,
-                        onCheckedChange = { isActive = it }
-                    )
                 }
             }
 
@@ -874,10 +1005,15 @@ fun HabitEditorBottomSheet(
             ) {
                 OutlinedButton(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, melloColors.borderColor),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = melloColors.elevatedSurfaceBackground,
+                        contentColor = melloColors.primaryText
+                    ),
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp)
+                        .height(50.dp)
                 ) {
                     Text(stringResource(R.string.cancel))
                 }
@@ -886,10 +1022,16 @@ fun HabitEditorBottomSheet(
                         onSave(title, description, selectedColor, selectedIconName, isActive)
                     },
                     enabled = title.trim().isNotEmpty(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = melloColors.primaryAccent,
+                        contentColor = melloColors.mainBackground,
+                        disabledContainerColor = melloColors.elevatedSurfaceBackground,
+                        disabledContentColor = melloColors.secondaryText
+                    ),
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp)
+                        .height(50.dp)
                         .testTag("save_habit_button")
                 ) {
                     Text(

@@ -47,6 +47,7 @@ import com.example.data.HabitLog
 import com.example.data.Task
 import com.example.data.UiState
 import com.example.ui.theme.LocalIsDarkTheme
+import com.example.ui.theme.LocalMelloColors
 import com.example.ui.theme.PastelThemeOption
 import com.example.util.DateUtils
 
@@ -57,6 +58,7 @@ fun InsightsScreen(
     habitLogsState: UiState<List<HabitLog>>,
     modifier: Modifier = Modifier
 ) {
+    val melloColors = LocalMelloColors.current
     val tasks = (tasksState as? UiState.Success)?.data.orEmpty()
     val habits = (habitsState as? UiState.Success)?.data.orEmpty()
     val habitLogs = (habitLogsState as? UiState.Success)?.data.orEmpty()
@@ -87,8 +89,9 @@ fun InsightsScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
+            .background(melloColors.mainBackground)
             .testTag("insights_list"),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 36.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
@@ -96,12 +99,13 @@ fun InsightsScreen(
                 Text(
                     text = "Streaks & Insights",
                     style = MaterialTheme.typography.headlineMedium,
+                    color = melloColors.primaryText,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = "Your daily habit momentum and task completion summary",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = melloColors.secondaryText
                 )
             }
         }
@@ -116,7 +120,7 @@ fun InsightsScreen(
                     title = "Active Streak",
                     value = "$overallCurrentStreak days",
                     subtitle = "Consecutive check-ins",
-                    pastelOption = PastelThemeOption.Peach,
+                    accentColor = melloColors.warning,
                     modifier = Modifier.weight(1f)
                 )
                 MetricStatCard(
@@ -124,7 +128,7 @@ fun InsightsScreen(
                     title = "Best Streak",
                     value = "$overallBestStreak days",
                     subtitle = "All-time record",
-                    pastelOption = PastelThemeOption.Butter,
+                    accentColor = melloColors.primaryAccent,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -140,7 +144,7 @@ fun InsightsScreen(
                     title = "Habit Logs",
                     value = "${habitLogs.size}",
                     subtitle = "${habits.count { it.isActive }} active habits",
-                    pastelOption = PastelThemeOption.Mint,
+                    accentColor = melloColors.success,
                     modifier = Modifier.weight(1f)
                 )
                 MetricStatCard(
@@ -148,7 +152,7 @@ fun InsightsScreen(
                     title = "Tasks Done",
                     value = "$completedTasksCount / $totalTasksCount",
                     subtitle = "$taskCompletionRate% completion rate",
-                    pastelOption = PastelThemeOption.Lavender,
+                    accentColor = melloColors.primaryAccent,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -182,31 +186,29 @@ private fun MetricStatCard(
     title: String,
     value: String,
     subtitle: String,
-    pastelOption: PastelThemeOption,
+    accentColor: Color,
     modifier: Modifier = Modifier
 ) {
-    val isDark = LocalIsDarkTheme.current
-    val bg = if (isDark) pastelOption.cardBgDark else pastelOption.cardBgLight
-    val border = if (isDark) pastelOption.cardBorderDark else pastelOption.cardBorderLight
-    val accent = if (isDark) pastelOption.cardAccentDark else pastelOption.cardAccentLight
+    val melloColors = LocalMelloColors.current
 
     Card(
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = bg),
-        modifier = modifier.border(1.dp, border, RoundedCornerShape(22.dp))
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = melloColors.primaryCardBackground),
+        modifier = modifier.border(1.dp, melloColors.borderColor, RoundedCornerShape(18.dp))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Box(
                 modifier = Modifier
                     .size(38.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(accent.copy(alpha = 0.16f)),
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(melloColors.elevatedSurfaceBackground)
+                    .border(1.dp, accentColor.copy(alpha = 0.4f), RoundedCornerShape(11.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
-                    tint = accent,
+                    tint = accentColor,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -215,18 +217,18 @@ private fun MetricStatCard(
                 text = value,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = melloColors.primaryText
             )
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
-                color = accent,
+                color = accentColor,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = melloColors.secondaryText
             )
         }
     }
@@ -238,27 +240,29 @@ private fun HabitHeatmapCard(
     logsCountByDate: Map<String, Int>,
     activeHabitsCount: Int
 ) {
+    val melloColors = LocalMelloColors.current
     Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = melloColors.primaryCardBackground),
         modifier = Modifier
             .fillMaxWidth()
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                shape = RoundedCornerShape(24.dp)
+                color = melloColors.borderColor,
+                shape = RoundedCornerShape(20.dp)
             )
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Text(
                 text = "28-Day Consistency Grid",
                 style = MaterialTheme.typography.titleLarge,
+                color = melloColors.primaryText,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Darker pastel tiles indicate more habits completed that day",
+                text = "Highlighted tiles indicate more daily rituals completed on that date",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = melloColors.secondaryText
             )
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -274,14 +278,21 @@ private fun HabitHeatmapCard(
                             val count = logsCountByDate[dateStr] ?: 0
                             val intensity = (count.toFloat() / activeHabitsCount.toFloat()).coerceIn(0f, 1f)
                             val tileColor = if (count == 0) {
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                melloColors.elevatedSurfaceBackground
                             } else {
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.30f + (0.70f * intensity))
+                                melloColors.primaryAccent.copy(alpha = 0.28f + (0.72f * intensity))
                             }
-                            val textColor = if (intensity > 0.5f) {
-                                MaterialTheme.colorScheme.onPrimary
+                            val tileBorderColor = if (count == 0) {
+                                melloColors.borderColor
                             } else {
-                                MaterialTheme.colorScheme.onSurface
+                                melloColors.primaryAccent
+                            }
+                            val textColor = if (intensity > 0.55f) {
+                                melloColors.mainBackground
+                            } else if (count > 0) {
+                                melloColors.primaryText
+                            } else {
+                                melloColors.secondaryText
                             }
 
                             Box(
@@ -289,7 +300,8 @@ private fun HabitHeatmapCard(
                                     .weight(1f)
                                     .height(38.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(tileColor),
+                                    .background(tileColor)
+                                    .border(1.dp, tileBorderColor.copy(alpha = 0.65f), RoundedCornerShape(10.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -314,15 +326,17 @@ private fun HabitStreaksBreakdownCard(
     todayEpochDay: Long
 ) {
     val isDark = LocalIsDarkTheme.current
+    val melloColors = LocalMelloColors.current
+
     Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = melloColors.primaryCardBackground),
         modifier = Modifier
             .fillMaxWidth()
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                shape = RoundedCornerShape(24.dp)
+                color = melloColors.borderColor,
+                shape = RoundedCornerShape(20.dp)
             )
     ) {
         Column(
@@ -332,6 +346,7 @@ private fun HabitStreaksBreakdownCard(
             Text(
                 text = "Habit Streak Leaderboard",
                 style = MaterialTheme.typography.titleLarge,
+                color = melloColors.primaryText,
                 fontWeight = FontWeight.Bold
             )
 
@@ -339,7 +354,7 @@ private fun HabitStreaksBreakdownCard(
                 Text(
                     text = "Add a habit in the Habits tab to start tracking individual streaks.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = melloColors.secondaryText
                 )
             } else {
                 habits.forEach { habit ->
@@ -348,14 +363,14 @@ private fun HabitStreaksBreakdownCard(
                     val bestStreak = DateUtils.calculateBestStreak(completedDates)
                     val pastelOption = PastelThemeOption.fromKey(habit.color)
                     val accent = if (isDark) pastelOption.cardAccentDark else pastelOption.cardAccentLight
-                    val bg = if (isDark) pastelOption.cardBgDark else pastelOption.cardBgLight
                     val iconOpt = HabitIconOption.fromKey(habit.iconName)
 
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(bg)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(melloColors.elevatedSurfaceBackground)
+                            .border(1.dp, melloColors.borderColor, RoundedCornerShape(14.dp))
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -363,7 +378,8 @@ private fun HabitStreaksBreakdownCard(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(CircleShape)
-                                .background(accent.copy(alpha = 0.16f)),
+                                .background(melloColors.primaryCardBackground)
+                                .border(1.dp, accent.copy(alpha = 0.5f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -378,6 +394,7 @@ private fun HabitStreaksBreakdownCard(
                             Text(
                                 text = habit.title,
                                 style = MaterialTheme.typography.titleSmall,
+                                color = melloColors.primaryText,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -385,12 +402,17 @@ private fun HabitStreaksBreakdownCard(
                             Text(
                                 text = "${completedDates.size} total check-ins • Best: ${bestStreak}d",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = melloColors.secondaryText
                             )
                         }
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = accent.copy(alpha = 0.18f)
+                            shape = RoundedCornerShape(10.dp),
+                            color = melloColors.warningContainer,
+                            modifier = Modifier.border(
+                                width = 1.dp,
+                                color = melloColors.warning.copy(alpha = 0.4f),
+                                shape = RoundedCornerShape(10.dp)
+                            )
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -399,14 +421,14 @@ private fun HabitStreaksBreakdownCard(
                                 Icon(
                                     imageVector = Icons.Filled.LocalFireDepartment,
                                     contentDescription = null,
-                                    tint = accent,
+                                    tint = melloColors.warning,
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "${currentStreak}d",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = accent,
+                                    color = melloColors.warning,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -420,15 +442,16 @@ private fun HabitStreaksBreakdownCard(
 
 @Composable
 private fun TaskCategoryBreakdownCard(tasks: List<Task>) {
+    val melloColors = LocalMelloColors.current
     Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = melloColors.primaryCardBackground),
         modifier = Modifier
             .fillMaxWidth()
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                shape = RoundedCornerShape(24.dp)
+                color = melloColors.borderColor,
+                shape = RoundedCornerShape(20.dp)
             )
     ) {
         Column(
@@ -438,6 +461,7 @@ private fun TaskCategoryBreakdownCard(tasks: List<Task>) {
             Text(
                 text = "Tasks by Category",
                 style = MaterialTheme.typography.titleLarge,
+                color = melloColors.primaryText,
                 fontWeight = FontWeight.Bold
             )
 
@@ -445,7 +469,7 @@ private fun TaskCategoryBreakdownCard(tasks: List<Task>) {
                 Text(
                     text = "Create tasks in the Tasks tab to see your category completion breakdown.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = melloColors.secondaryText
                 )
             } else {
                 val grouped = tasks.groupBy { it.category.ifBlank { "Personal" } }
@@ -454,7 +478,7 @@ private fun TaskCategoryBreakdownCard(tasks: List<Task>) {
                     val total = catTasks.size
                     val ratio = if (total > 0) done.toFloat() / total.toFloat() else 0f
 
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -462,12 +486,13 @@ private fun TaskCategoryBreakdownCard(tasks: List<Task>) {
                             Text(
                                 text = category,
                                 style = MaterialTheme.typography.titleSmall,
+                                color = melloColors.primaryText,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 text = "$done / $total completed",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = melloColors.secondaryText
                             )
                         }
                         LinearProgressIndicator(
@@ -476,8 +501,8 @@ private fun TaskCategoryBreakdownCard(tasks: List<Task>) {
                                 .fillMaxWidth()
                                 .height(8.dp)
                                 .clip(RoundedCornerShape(6.dp)),
-                            color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            color = if (done > 0 && done == total) melloColors.success else melloColors.primaryAccent,
+                            trackColor = melloColors.elevatedSurfaceBackground,
                             strokeCap = StrokeCap.Round
                         )
                     }
