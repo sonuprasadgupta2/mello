@@ -6,6 +6,8 @@ import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -192,6 +194,9 @@ fun GoogleSignInButton(
     val credentialManager = remember(context) { CredentialManager.create(context) }
     val melloColors = LocalMelloColors.current
     var isLoading by remember { mutableStateOf(false) }
+    val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val isHovered by interactionSource.collectIsHoveredAsState()
 
     Button(
         onClick = {
@@ -214,9 +219,10 @@ fun GoogleSignInButton(
             )
         },
         enabled = !isLoading,
+        interactionSource = interactionSource,
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = melloColors.primaryAccent,
+            containerColor = if (isPressed || isHovered) melloColors.accentHover else melloColors.primaryAccent,
             contentColor = melloColors.mainBackground,
             disabledContainerColor = melloColors.elevatedSurfaceBackground,
             disabledContentColor = melloColors.secondaryText

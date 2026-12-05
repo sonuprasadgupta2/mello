@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
+    <color name="mello_main_background">#FF171A23</color>
+    <color name="mello_sidebar_background">#FF1D2230</color>
+    <color name="mello_primary_card">#FF252B38</color>
+    <color name="mello_elevated_surface">#FF303849</color>
+    <color name="mello_primary_text">#FFF1F2F6</color>
+    <color name="mello_secondary_text">#FFA1A8B8</color>
+    <color name="mello_primary_accent">#FFA78BFA</color>
+    <color name="mello_accent_hover">#FF8B70E8</color>
+    <color name="mello_border">#FF363D4D</color>
+    <color name="mello_success">#FF4ADE80</color>
+    <color name="mello_warning">#FFFBBF24</color>
+    <color name="mello_error">#FFF87171</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

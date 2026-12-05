@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.MyApplication" parent="android:Theme.DeviceDefault.NoActionBar" />
+    <style name="Theme.MyApplication" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/mello_main_background</item>
+        <item name="android:colorBackground">@color/mello_main_background</item>
+        <item name="android:statusBarColor">@color/mello_main_background</item>
+        <item name="android:navigationBarColor">@color/mello_sidebar_background</item>
+    </style>
 </resources>

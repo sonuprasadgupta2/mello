@@ -915,8 +915,13 @@ fun TaskEditorBottomSheet(
     var title by remember(existingTask) { mutableStateOf(existingTask?.title ?: "") }
     var description by remember(existingTask) { mutableStateOf(existingTask?.description ?: "") }
     var selectedCategory by remember(existingTask) { mutableStateOf(existingTask?.category ?: "Personal") }
-    var customCategoryText by remember { mutableStateOf("") }
-    var showCustomCategoryInput by remember { mutableStateOf(false) }
+    val initialIsCustom = existingTask != null &&
+        existingTask.category.isNotBlank() &&
+        DefaultTaskCategories.none { it.equals(existingTask.category, ignoreCase = true) }
+    var customCategoryText by remember(existingTask) {
+        mutableStateOf(if (initialIsCustom) existingTask.category else "")
+    }
+    var showCustomCategoryInput by remember(existingTask) { mutableStateOf(false) }
     var priority by remember(existingTask) { mutableStateOf(existingTask?.priority ?: "Medium") }
     var dueDateEpochDay by remember(existingTask) { mutableLongStateOf(existingTask?.dueDateEpochDay ?: DateUtils.todayEpochDay()) }
     var dueTime by remember(existingTask) { mutableStateOf(existingTask?.dueTime ?: "") }

@@ -133,7 +133,10 @@ enum class MelloDestination(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.dark(0xFF171A23.toInt()),
+            navigationBarStyle = androidx.activity.SystemBarStyle.dark(0xFF1D2230.toInt())
+        )
         setContent {
             val context = LocalContext.current
             val themeRepo = remember(context) { ThemePreferencesRepository(context) }
@@ -145,6 +148,26 @@ class MainActivity : ComponentActivity() {
                 DarkModePreference.Dark -> true
                 DarkModePreference.System -> systemDark
                 DarkModePreference.Light -> false
+            }
+
+            androidx.compose.runtime.SideEffect {
+                if (isDark) {
+                    enableEdgeToEdge(
+                        statusBarStyle = androidx.activity.SystemBarStyle.dark(0xFF171A23.toInt()),
+                        navigationBarStyle = androidx.activity.SystemBarStyle.dark(0xFF1D2230.toInt())
+                    )
+                } else {
+                    enableEdgeToEdge(
+                        statusBarStyle = androidx.activity.SystemBarStyle.light(
+                            android.graphics.Color.TRANSPARENT,
+                            android.graphics.Color.TRANSPARENT
+                        ),
+                        navigationBarStyle = androidx.activity.SystemBarStyle.light(
+                            android.graphics.Color.TRANSPARENT,
+                            android.graphics.Color.TRANSPARENT
+                        )
+                    )
+                }
             }
 
             MelloTheme(

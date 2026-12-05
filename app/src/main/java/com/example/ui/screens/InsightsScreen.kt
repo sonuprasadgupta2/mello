@@ -61,7 +61,11 @@ fun InsightsScreen(
     val melloColors = LocalMelloColors.current
     val tasks = (tasksState as? UiState.Success)?.data.orEmpty()
     val habits = (habitsState as? UiState.Success)?.data.orEmpty()
-    val habitLogs = (habitLogsState as? UiState.Success)?.data.orEmpty()
+    val rawHabitLogs = (habitLogsState as? UiState.Success)?.data.orEmpty()
+    val validHabitIds = remember(habits) { habits.map { it.id }.toSet() }
+    val habitLogs = remember(rawHabitLogs, validHabitIds) {
+        if (validHabitIds.isEmpty()) rawHabitLogs else rawHabitLogs.filter { it.habitId in validHabitIds }
+    }
     val todayEpochDay = remember { DateUtils.todayEpochDay() }
 
     val logsByHabitId = remember(habitLogs) { habitLogs.groupBy { it.habitId } }
